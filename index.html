@@ -1,0 +1,1489 @@
+<!DOCTYPE html>
+<html lang="it">
+  <head>
+    <meta charset="UTF-8" />
+    <title>beabook – Scrivi come in streaming</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        --bb-bg: #020617;
+        --bb-surface: #020617;
+        --bb-card: #020617;
+        --bb-accent: #38bdf8;
+        --bb-accent-soft: rgba(56, 189, 248, 0.15);
+        --bb-text: #e5e7eb;
+        --bb-muted: #9ca3af;
+        --bb-border: #1f2937;
+        --bb-radius-lg: 18px;
+        --bb-radius-sm: 10px;
+        --bb-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+        --bb-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          sans-serif;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: radial-gradient(circle at top, #111827 0%, #020617 55%);
+        color: var(--bb-text);
+        font-family: var(--bb-font);
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      /* HEADER */
+
+      .bb-header {
+        padding: 14px 5vw;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: linear-gradient(
+          to bottom,
+          rgba(2, 6, 23, 0.96),
+          rgba(2, 6, 23, 0.8),
+          transparent
+        );
+        backdrop-filter: blur(12px);
+      }
+
+      .bb-logo {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .bb-logo-icon {
+        width: 28px;
+        height: 28px;
+        border-radius: 8px;
+        background: conic-gradient(
+          from 210deg,
+          #22c55e,
+          #22d3ee,
+          #6366f1,
+          #ec4899,
+          #22c55e
+        );
+        box-shadow: 0 0 18px rgba(56, 189, 248, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 16px;
+      }
+
+      .bb-logo-text {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .bb-logo-text span:first-child {
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .bb-logo-text span:last-child {
+        font-size: 11px;
+        color: var(--bb-muted);
+        text-transform: uppercase;
+        letter-spacing: 0.18em;
+      }
+
+      .bb-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 13px;
+      }
+
+      .bb-header-link {
+        color: var(--bb-muted);
+        cursor: pointer;
+      }
+
+      .bb-header-link:hover {
+        color: var(--bb-text);
+      }
+
+      .bb-pill-btn {
+        padding: 7px 14px;
+        border-radius: 999px;
+        border: none;
+        background: #f97316;
+        color: #020617;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 10px 25px rgba(248, 113, 113, 0.3);
+      }
+
+      .bb-pill-btn:hover {
+        filter: brightness(1.05);
+      }
+
+      /* LAYOUT PRINCIPALE */
+
+      .bb-main {
+        padding: 0 5vw 40px;
+        max-width: 1200px;
+        margin: 0 auto;
+      }
+
+      /* HERO */
+
+      .bb-hero {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+        gap: 24px;
+        padding: 24px 0 8px;
+        align-items: center;
+      }
+
+      .bb-hero-text h1 {
+        margin: 0 0 10px;
+        font-size: clamp(28px, 3.1vw, 36px);
+      }
+
+      .bb-hero-subtitle {
+        margin: 0 0 18px;
+        font-size: 14px;
+        color: var(--bb-muted);
+        max-width: 420px;
+      }
+
+      .bb-hero-cta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .bb-hero-primary {
+        padding: 10px 18px;
+        border-radius: 999px;
+        border: none;
+        background: linear-gradient(135deg, #22c55e, #38bdf8);
+        color: #020617;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 16px 35px rgba(56, 189, 248, 0.4);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .bb-hero-primary span.icon {
+        font-size: 18px;
+      }
+
+      .bb-hero-secondary {
+        font-size: 13px;
+        color: var(--bb-muted);
+      }
+
+      .bb-hero-secondary strong {
+        color: var(--bb-text);
+      }
+
+      .bb-hero-capsule {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.8);
+        border: 1px solid rgba(148, 163, 184, 0.3);
+        font-size: 11px;
+        margin-bottom: 10px;
+        color: var(--bb-muted);
+      }
+
+      .bb-hero-capsule span.key {
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        color: #e5e7eb;
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+      }
+
+      /* HERO PREVIEW (finti libri) */
+
+      .bb-hero-preview {
+        justify-self: center;
+      }
+
+      .bb-hero-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 90px));
+        gap: 10px;
+        transform: rotate(-6deg) translateY(6px);
+      }
+
+      .bb-book-card {
+        position: relative;
+        border-radius: 14px;
+        height: 130px;
+        padding: 10px;
+        color: #f9fafb;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        box-shadow: 0 18px 40px rgba(15, 23, 42, 0.9);
+        overflow: hidden;
+      }
+
+      .bb-book-card::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        border: 1px solid rgba(15, 23, 42, 0.2);
+        mix-blend-mode: soft-light;
+      }
+
+      .bb-book-tag {
+        font-size: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        opacity: 0.85;
+      }
+
+      .bb-book-title {
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.2;
+      }
+
+      .bb-book-meta {
+        font-size: 10px;
+        opacity: 0.9;
+      }
+
+      .bb-book-pill {
+        font-size: 9px;
+        background: rgba(15, 23, 42, 0.72);
+        padding: 3px 7px;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+      }
+
+      /* SEZIONE STORIE */
+
+      .bb-stories-section {
+        margin-top: 16px;
+      }
+
+      .bb-section-title {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+      }
+
+      .bb-section-title h2 {
+        margin: 0;
+        font-size: 18px;
+      }
+
+      .bb-section-sub {
+        margin: 0;
+        font-size: 12px;
+        color: var(--bb-muted);
+      }
+
+      .bb-stories-row {
+        display: flex;
+        gap: 12px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        scrollbar-color: rgba(148, 163, 184, 0.5) transparent;
+        scrollbar-width: thin;
+      }
+
+      .bb-stories-row::-webkit-scrollbar {
+        height: 6px;
+      }
+
+      .bb-stories-row::-webkit-scrollbar-track {
+        background: transparent;
+      }
+
+      .bb-stories-row::-webkit-scrollbar-thumb {
+        background: rgba(148, 163, 184, 0.6);
+        border-radius: 999px;
+      }
+
+      .bb-story-item {
+        flex: 0 0 170px;
+        max-width: 170px;
+        border-radius: var(--bb-radius-sm);
+        background: var(--bb-card);
+        border: 1px solid rgba(15, 23, 42, 0.9);
+        box-shadow: 0 12px 30px rgba(0, 0, 0, 0.8);
+        cursor: pointer;
+        transition: transform 0.16s ease, box-shadow 0.16s ease,
+          border-color 0.16s ease;
+        overflow: hidden;
+      }
+
+      .bb-story-item:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.95);
+        border-color: rgba(56, 189, 248, 0.7);
+      }
+
+      .bb-story-item.active {
+        transform: translateY(-5px);
+        border-color: #f97316;
+        box-shadow: 0 26px 70px rgba(248, 113, 113, 0.35);
+      }
+
+      .bb-story-cover {
+        height: 110px;
+        border-bottom: 1px solid rgba(15, 23, 42, 0.7);
+        display: flex;
+        align-items: flex-end;
+        padding: 8px;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        text-transform: uppercase;
+        color: #f9fafb;
+        background-size: cover;
+        background-position: center;
+        background-repeat: no-repeat;
+      }
+
+      .bb-story-body {
+        padding: 8px 9px 9px;
+      }
+
+      .bb-story-title {
+        font-size: 13px;
+        margin: 0 0 2px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .bb-story-meta {
+        font-size: 11px;
+        color: var(--bb-muted);
+        display: flex;
+        justify-content: space-between;
+      }
+
+      /* DETTAGLIO STORIA */
+
+      .bb-detail-section {
+        margin-top: 20px;
+        border-radius: var(--bb-radius-lg);
+        background: radial-gradient(circle at top left, #020617, #020617 55%);
+        border: 1px solid var(--bb-border);
+        box-shadow: var(--bb-shadow);
+        padding: 16px 16px 18px;
+      }
+
+      .bb-empty-state {
+        text-align: center;
+        color: var(--bb-muted);
+        padding: 22px 8px;
+        font-size: 14px;
+      }
+
+      .bb-empty-state p {
+        margin: 0;
+      }
+
+      .bb-story-detail h2 {
+        margin: 0 0 4px;
+        font-size: 20px;
+      }
+
+      .bb-meta {
+        margin: 0 0 16px;
+        color: var(--bb-muted);
+        font-size: 13px;
+      }
+
+      .bb-pill-meta {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border-radius: 999px;
+        padding: 3px 9px;
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        background: rgba(15, 23, 42, 0.85);
+        font-size: 11px;
+        color: var(--bb-muted);
+      }
+
+      .bb-pill-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: #22c55e;
+      }
+
+      .bb-incipit {
+        padding: 12px;
+        border-radius: 12px;
+        background: rgba(15, 23, 42, 0.95);
+        border: 1px solid var(--bb-border);
+        white-space: pre-wrap;
+        margin: 10px 0 16px;
+        font-size: 14px;
+      }
+
+      .bb-chapter-list {
+        list-style: none;
+        padding: 0;
+        margin: 0 0 16px;
+      }
+
+      .bb-chapter-item {
+        border-radius: 12px;
+        padding: 10px 11px;
+        margin-bottom: 8px;
+        border: 1px solid var(--bb-border);
+        background: rgba(15, 23, 42, 0.96);
+      }
+
+      .bb-chapter-text {
+        margin: 0 0 8px;
+        font-size: 14px;
+        white-space: pre-wrap;
+      }
+
+      .bb-chapter-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 11px;
+        color: var(--bb-muted);
+      }
+
+      .bb-vote-btn {
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.6);
+        background: transparent;
+        padding: 3px 8px;
+        font-size: 11px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        color: var(--bb-muted);
+      }
+
+      .bb-vote-btn:hover {
+        border-color: var(--bb-accent);
+        color: var(--bb-accent);
+        background: rgba(56, 189, 248, 0.1);
+      }
+
+      /* FORM */
+
+      .bb-form {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        margin-bottom: 16px;
+        margin-top: 10px;
+      }
+
+      .bb-form label {
+        display: flex;
+        flex-direction: column;
+        font-size: 13px;
+        gap: 4px;
+      }
+
+      .bb-form input,
+      .bb-form textarea {
+        border-radius: 10px;
+        border: 1px solid var(--bb-border);
+        padding: 8px 10px;
+        background: rgba(15, 23, 42, 0.98);
+        color: var(--bb-text);
+        font-family: var(--bb-font);
+        font-size: 13px;
+      }
+
+      .bb-form input:focus,
+      .bb-form textarea:focus {
+        outline: 1px solid var(--bb-accent);
+        border-color: var(--bb-accent);
+      }
+
+      .bb-form button {
+        align-self: flex-start;
+        padding: 8px 14px;
+        border-radius: 999px;
+        border: none;
+        background: #f97316;
+        color: #020617;
+        font-size: 13px;
+        cursor: pointer;
+        font-weight: 600;
+        box-shadow: 0 14px 30px rgba(248, 113, 113, 0.4);
+      }
+
+      .bb-form button:hover {
+        filter: brightness(1.05);
+      }
+
+      .bb-form-actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      #bb-cancel-new-story {
+        background: transparent;
+        border: 1px solid var(--bb-border);
+        color: var(--bb-muted);
+        box-shadow: none;
+      }
+
+      /* DETTAGLIO HEADER */
+
+      .bb-detail-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 4px;
+      }
+
+      .bb-detail-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+
+      .bb-ghost-btn {
+        padding: 5px 11px;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        background: transparent;
+        color: var(--bb-muted);
+        font-size: 11px;
+        cursor: pointer;
+      }
+
+      .bb-ghost-btn:hover {
+        border-color: var(--bb-accent);
+        color: var(--bb-accent);
+      }
+
+      .hidden {
+        display: none;
+      }
+
+      /* MODALE AUTH */
+
+      .bb-auth-modal {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.8);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 40;
+      }
+
+      .bb-auth-panel {
+        width: 320px;
+        max-width: 90vw;
+        background: #020617;
+        border-radius: var(--bb-radius-lg);
+        border: 1px solid var(--bb-border);
+        box-shadow: var(--bb-shadow);
+        padding: 16px 16px 14px;
+      }
+
+      .bb-auth-panel h2 {
+        margin: 0 0 4px;
+        font-size: 18px;
+      }
+
+      .bb-auth-toggle {
+        display: flex;
+        gap: 6px;
+        margin: 8px 0 6px;
+      }
+
+      .bb-auth-toggle button {
+        flex: 1;
+        border-radius: 999px;
+        border: 1px solid var(--bb-border);
+        background: transparent;
+        color: var(--bb-muted);
+        font-size: 12px;
+        padding: 5px 0;
+        cursor: pointer;
+      }
+
+      .bb-auth-toggle button.active {
+        border-color: var(--bb-accent);
+        color: var(--bb-accent);
+        background: rgba(56, 189, 248, 0.12);
+      }
+
+      /* MOBILE */
+
+      @media (max-width: 800px) {
+        .bb-header {
+          padding: 10px 4vw;
+        }
+
+        .bb-header-actions span:not(.bb-pill-btn) {
+          display: none;
+        }
+
+        .bb-main {
+          padding: 0 4vw 32px;
+        }
+
+        .bb-hero {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 16px;
+        }
+
+        .bb-hero-preview {
+          order: -1;
+        }
+
+        .bb-hero-grid {
+          transform: none;
+          justify-content: center;
+        }
+
+        .bb-detail-section {
+          padding: 12px 10px 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="bb-header">
+      <div class="bb-logo">
+        <div class="bb-logo-icon">b</div>
+        <div class="bb-logo-text">
+          <span>beabook</span>
+          <span>stories in progress</span>
+        </div>
+      </div>
+      <div class="bb-header-actions">
+        <span class="bb-header-link">Esplora</span>
+        <span class="bb-header-link">Autori</span>
+        <span id="bb-user-label" class="bb-header-link">Ospite</span>
+        <button class="bb-pill-btn" id="bb-login-btn">Accedi</button>
+        <button class="bb-pill-btn" id="bb-header-new-story">
+          Nuova storia
+        </button>
+      </div>
+    </header>
+
+    <main class="bb-main">
+      <!-- HERO -->
+      <section class="bb-hero">
+        <div class="bb-hero-text">
+          <div class="bb-hero-capsule">
+            <span class="key">beta privata</span>
+            <span>Scrittura seriale, stile streaming.</span>
+          </div>
+          <h1>
+            Le tue storie scorrono<br />
+            come una serie TV.
+          </h1>
+          <p class="bb-hero-subtitle">
+            Crea un incipit in meno di un minuto, lascia che altri lo
+            continuino, guarda nascere il tuo libro come una playlist di
+            episodi.
+          </p>
+          <div class="bb-hero-cta">
+            <button class="bb-hero-primary" id="bb-hero-new-story">
+              <span class="icon">✍️</span>
+              <span>Inizia una nuova storia</span>
+            </button>
+            <div class="bb-hero-secondary">
+              Oppure scegli un incipit già in corso
+              <strong>qui sotto</strong>.
+            </div>
+          </div>
+        </div>
+
+        <div class="bb-hero-preview">
+          <div class="bb-hero-grid">
+            <div
+              class="bb-book-card"
+              style="background: radial-gradient(circle at 0 0, #f97316, #020617 65%);"
+            >
+              <div>
+                <div class="bb-book-tag">giallo</div>
+                <div class="bb-book-title">La casa sulla scogliera</div>
+              </div>
+              <div>
+                <div class="bb-book-meta">4 continuazioni</div>
+                <div class="bb-book-pill">
+                  ❤ in evidenza
+                </div>
+              </div>
+            </div>
+            <div
+              class="bb-book-card"
+              style="background: radial-gradient(circle at 0 0, #22c55e, #020617 65%);"
+            >
+              <div>
+                <div class="bb-book-tag">mistero</div>
+                <div class="bb-book-title">Fenit, ore 22:17</div>
+              </div>
+              <div>
+                <div class="bb-book-meta">in attesa di continuazione</div>
+                <div class="bb-book-pill">
+                  ➕ aggiungi tu
+                </div>
+              </div>
+            </div>
+            <div
+              class="bb-book-card"
+              style="background: radial-gradient(circle at 0 0, #38bdf8, #020617 65%);"
+            >
+              <div>
+                <div class="bb-book-tag">romanzo</div>
+                <div class="bb-book-title">Bozze di Doolin</div>
+              </div>
+              <div>
+                <div class="bb-book-meta">beta privata</div>
+                <div class="bb-book-pill">
+                  ⏳ in arrivo
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- STORIE RIGA TIPO NETFLIX -->
+      <section class="bb-stories-section">
+        <div class="bb-section-title">
+          <div>
+            <h2>Storie in scrittura</h2>
+            <p class="bb-section-sub">
+              Scegli un incipit, leggi le continuazioni, vota la tua preferita.
+            </p>
+          </div>
+        </div>
+        <ul id="bb-story-list" class="bb-stories-row">
+          <!-- JS -->
+        </ul>
+      </section>
+
+      <!-- DETTAGLIO STORIA / NUOVA STORIA -->
+      <section class="bb-detail-section">
+        <div id="bb-story-empty" class="bb-empty-state">
+          <p>
+            Nessuna storia selezionata.<br />
+            Clicca su una copertina qui sopra, oppure crea il tuo incipit.
+          </p>
+        </div>
+
+        <div id="bb-story-detail" class="bb-story-detail hidden">
+          <div class="bb-detail-header">
+            <div>
+              <h2 id="bb-story-title"></h2>
+              <p class="bb-meta">
+                di <span id="bb-story-author"></span> · genere
+                <span id="bb-story-genre"></span>
+              </p>
+            </div>
+            <div class="bb-detail-actions">
+              <div class="bb-pill-meta">
+                <span class="bb-pill-dot"></span>
+                <span id="bb-story-status-label">bozza attiva</span>
+              </div>
+              <button class="bb-ghost-btn hidden" id="bb-change-cover-btn">
+                Cambia copertina
+              </button>
+              <button class="bb-ghost-btn" id="bb-toggle-new-chapter">
+                + Nuova continuazione
+              </button>
+            </div>
+          </div>
+
+          <h3>Incipit</h3>
+          <p id="bb-story-incipit" class="bb-incipit"></p>
+
+          <h3>Continuazioni</h3>
+          <ul id="bb-chapter-list" class="bb-chapter-list">
+            <!-- JS -->
+          </ul>
+
+          <form id="bb-new-chapter-form" class="bb-form">
+            <h4>Aggiungi una continuazione</h4>
+            <textarea
+              id="bb-new-chapter-text"
+              rows="4"
+              placeholder="Scrivi la tua continuazione (max 20 righe)..."
+            ></textarea>
+            <button type="submit">Pubblica continuazione</button>
+          </form>
+        </div>
+
+        <div id="bb-new-story-panel" class="bb-new-story hidden">
+          <h2>Crea una nuova storia</h2>
+          <p class="bb-meta">
+            Un titolo, un incipit, un genere. Il resto lo farà la community.
+          </p>
+          <form id="bb-new-story-form" class="bb-form">
+            <label>
+              Titolo
+              <input id="bb-new-story-title" type="text" required />
+            </label>
+            <label>
+              Autore (username loggato)
+              <input
+                id="bb-new-story-author"
+                type="text"
+                disabled
+                placeholder="Accedi per creare una storia"
+              />
+            </label>
+            <label>
+              Genere
+              <input
+                id="bb-new-story-genre"
+                type="text"
+                placeholder="giallo, fantasy, romance..."
+              />
+            </label>
+            <label>
+              Incipit (max 20 righe)
+              <textarea
+                id="bb-new-story-incipit"
+                rows="6"
+                required
+              ></textarea>
+            </label>
+            <div class="bb-form-actions">
+              <button type="submit">Crea storia</button>
+              <button type="button" id="bb-cancel-new-story">Annulla</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- MODALE LOGIN / REGISTRAZIONE -->
+    <div id="bb-auth-modal" class="bb-auth-modal hidden">
+      <div class="bb-auth-panel">
+        <h2 id="bb-auth-title">Accedi a beabook</h2>
+        <p class="bb-meta" id="bb-auth-subtitle">
+          Entra per salvare le tue storie e continuazioni.
+        </p>
+        <div class="bb-auth-toggle">
+          <button type="button" id="bb-auth-login-tab" class="active">
+            Accedi
+          </button>
+          <button type="button" id="bb-auth-register-tab">Registrati</button>
+        </div>
+        <form id="bb-auth-form" class="bb-form">
+          <label>
+            Username
+            <input id="bb-auth-username" type="text" required />
+          </label>
+          <label>
+            Password
+            <input id="bb-auth-password" type="password" required />
+          </label>
+          <div class="bb-form-actions">
+            <button type="submit" id="bb-auth-submit">Accedi</button>
+            <button type="button" id="bb-auth-cancel">Annulla</button>
+          </div>
+        </form>
+        <p class="bb-meta" style="font-size:11px;">
+          Demo locale: i dati restano solo su questo dispositivo (non è un
+          login su server).
+        </p>
+      </div>
+    </div>
+
+    <script>
+      // Chiave di salvataggio locale
+      const STORAGE_KEY = "beabookState_v1";
+
+      // Palette per le copertine (stile Netflix/Spotify)
+      const coverPalette = [
+        "radial-gradient(circle at 0 0, #f97316, #020617 70%)",
+        "radial-gradient(circle at 0 0, #22c55e, #020617 70%)",
+        "radial-gradient(circle at 0 0, #38bdf8, #020617 70%)",
+        "radial-gradient(circle at 0 0, #a855f7, #020617 70%)",
+        "radial-gradient(circle at 0 0, #ec4899, #020617 70%)"
+      ];
+
+      // Stato base
+      let users = [];
+      let currentUser = null;
+
+      // Dati di prova (usati solo se non esiste stato salvato)
+      let stories = [
+        {
+          id: 1,
+          title: "La casa sulla scogliera",
+          author: "Nora",
+          genre: "giallo",
+          incipit:
+            "Il pub era chiuso da ore quando Nora sentì bussare alla porta. Fuori, la scogliera inghiottiva il rumore del mare. Nessuno doveva trovarsi lì a quell'ora, eppure il colpo si ripeté, più insistente.",
+          cover: coverPalette[0],
+          collaborators: ["Nora", "Salvo"],
+          chapters: [
+            {
+              id: 101,
+              author: "Salvo",
+              text:
+                "Per un attimo pensò di ignorare tutto e tornare alla sua tazza di tè. Ma quella notte non era come le altre. Si alzò, afferrò il vecchio cardigan e andò verso l'ingresso, contando i passi come se potesse fermare il tempo.",
+              votes: 3,
+              createdAt: "pochi minuti fa"
+            }
+          ]
+        },
+        {
+          id: 2,
+          title: "Fenit, ore 22:17",
+          author: "John",
+          genre: "mistero",
+          incipit:
+            "Le luci del porto sembravano lontane, quasi irreali. John chiuse la chiamata e restò a fissare l'icona rossa sullo schermo. C'erano cose che non avrebbe mai dovuto raccontare a nessuno, e quella era una di quelle sere.",
+          cover: coverPalette[1],
+          collaborators: ["John"],
+          chapters: []
+        }
+      ];
+
+      let selectedStoryId = null;
+      let nextStoryId = 3;
+      let nextChapterId = 200;
+      let authMode = "login";
+
+      // ELEMENTI DOM
+      const storyListEl = document.getElementById("bb-story-list");
+      const storyDetailEl = document.getElementById("bb-story-detail");
+      const storyEmptyEl = document.getElementById("bb-story-empty");
+      const newStoryPanelEl = document.getElementById("bb-new-story-panel");
+
+      const storyTitleEl = document.getElementById("bb-story-title");
+      const storyAuthorEl = document.getElementById("bb-story-author");
+      const storyGenreEl = document.getElementById("bb-story-genre");
+      const storyIncipitEl = document.getElementById("bb-story-incipit");
+      const chapterListEl = document.getElementById("bb-chapter-list");
+      const storyStatusLabelEl = document.getElementById(
+        "bb-story-status-label"
+      );
+      const changeCoverBtn = document.getElementById("bb-change-cover-btn");
+
+      const newStoryBtnHero = document.getElementById("bb-hero-new-story");
+      const newStoryBtnHeader = document.getElementById("bb-header-new-story");
+      const cancelNewStoryBtn = document.getElementById("bb-cancel-new-story");
+      const newStoryForm = document.getElementById("bb-new-story-form");
+      const newChapterForm = document.getElementById("bb-new-chapter-form");
+      const newChapterTextEl = document.getElementById("bb-new-chapter-text");
+      const toggleNewChapterBtn = document.getElementById(
+        "bb-toggle-new-chapter"
+      );
+
+      const userLabelEl = document.getElementById("bb-user-label");
+      const loginBtn = document.getElementById("bb-login-btn");
+
+      // Auth modal
+      const authModalEl = document.getElementById("bb-auth-modal");
+      const authForm = document.getElementById("bb-auth-form");
+      const authLoginTab = document.getElementById("bb-auth-login-tab");
+      const authRegisterTab = document.getElementById("bb-auth-register-tab");
+      const authTitleEl = document.getElementById("bb-auth-title");
+      const authSubtitleEl = document.getElementById("bb-auth-subtitle");
+      const authSubmitBtn = document.getElementById("bb-auth-submit");
+      const authCancelBtn = document.getElementById("bb-auth-cancel");
+      const authUsernameEl = document.getElementById("bb-auth-username");
+      const authPasswordEl = document.getElementById("bb-auth-password");
+
+      // Utility salvataggio/caricamento stato
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const data = JSON.parse(raw);
+          if (Array.isArray(data.stories)) {
+            stories = data.stories;
+          }
+          if (Array.isArray(data.users)) {
+            users = data.users;
+          }
+          if (data.currentUserName) {
+            const u = users.find((x) => x.username === data.currentUserName);
+            if (u) {
+              currentUser = { username: u.username };
+            }
+          }
+        } catch (e) {
+          console.error("Errore caricando stato", e);
+        }
+      }
+
+      function saveState() {
+        const data = {
+          stories,
+          users,
+          currentUserName: currentUser ? currentUser.username : null
+        };
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (e) {
+          console.error("Errore salvando stato", e);
+        }
+      }
+
+      function updateUserUI() {
+        if (currentUser) {
+          userLabelEl.textContent = "@" + currentUser.username;
+          loginBtn.textContent = "Esci";
+        } else {
+          userLabelEl.textContent = "Ospite";
+          loginBtn.textContent = "Accedi";
+        }
+        // Aggiorna autore bloccato nel form nuova storia
+        const authorInput = document.getElementById("bb-new-story-author");
+        if (currentUser) {
+          authorInput.value = currentUser.username;
+          authorInput.placeholder = "";
+        } else {
+          authorInput.value = "";
+          authorInput.placeholder = "Accedi per creare una storia";
+        }
+      }
+
+      // AUTH MODAL
+
+      function setAuthMode(mode) {
+        authMode = mode;
+        if (mode === "login") {
+          authTitleEl.textContent = "Accedi a beabook";
+          authSubmitBtn.textContent = "Accedi";
+          authLoginTab.classList.add("active");
+          authRegisterTab.classList.remove("active");
+        } else {
+          authTitleEl.textContent = "Crea un account su beabook";
+          authSubmitBtn.textContent = "Registrati";
+          authLoginTab.classList.remove("active");
+          authRegisterTab.classList.add("active");
+        }
+      }
+
+      function openAuthModal(mode) {
+        setAuthMode(mode || "login");
+        authModalEl.classList.remove("hidden");
+        setTimeout(() => authUsernameEl.focus(), 50);
+      }
+
+      function closeAuthModal() {
+        authModalEl.classList.add("hidden");
+        authForm.reset();
+      }
+
+      authLoginTab.addEventListener("click", () => setAuthMode("login"));
+      authRegisterTab.addEventListener("click", () => setAuthMode("register"));
+      authCancelBtn.addEventListener("click", closeAuthModal);
+
+      authForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const username = authUsernameEl.value.trim();
+        const password = authPasswordEl.value;
+
+        if (!username || !password) {
+          alert("Inserisci username e password.");
+          return;
+        }
+
+        if (authMode === "register") {
+          if (users.some((u) => u.username === username)) {
+            alert("Questo username è già registrato.");
+            return;
+          }
+          users.push({ username, password }); // demo locale, niente hash
+          currentUser = { username };
+        } else {
+          const user = users.find(
+            (u) => u.username === username && u.password === password
+          );
+          if (!user) {
+            alert("Credenziali non valide.");
+            return;
+          }
+          currentUser = { username: user.username };
+        }
+
+        saveState();
+        updateUserUI();
+        closeAuthModal();
+      });
+
+      loginBtn.addEventListener("click", () => {
+        if (currentUser) {
+          if (confirm("Vuoi uscire da beabook?")) {
+            currentUser = null;
+            saveState();
+            updateUserUI();
+          }
+        } else {
+          openAuthModal("login");
+        }
+      });
+
+      // RENDER LISTA STORIE (copertine stile Netflix)
+
+      function renderStoryList() {
+        storyListEl.innerHTML = "";
+
+        if (stories.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "bb-empty-state";
+          empty.textContent = "Ancora nessuna storia. Crea il tuo primo incipit.";
+          storyListEl.appendChild(empty);
+          return;
+        }
+
+        stories.forEach((story, index) => {
+          const li = document.createElement("li");
+          li.className = "bb-story-item";
+          if (story.id === selectedStoryId) {
+            li.classList.add("active");
+          }
+
+          const cover = document.createElement("div");
+          cover.className = "bb-story-cover";
+
+          // background: gradiente o immagine URL
+          const bgSource =
+            story.cover || coverPalette[index % coverPalette.length];
+          if (typeof bgSource === "string" && bgSource.startsWith("image:")) {
+            const url = bgSource.slice(6);
+            cover.style.backgroundImage = `url(${url})`;
+            cover.style.backgroundColor = "#020617";
+          } else {
+            cover.style.background = bgSource;
+            cover.style.backgroundImage = "";
+          }
+
+          cover.textContent = story.genre || "storia";
+
+          const body = document.createElement("div");
+          body.className = "bb-story-body";
+
+          const title = document.createElement("h3");
+          title.className = "bb-story-title";
+          title.textContent = story.title;
+
+          const meta = document.createElement("div");
+          meta.className = "bb-story-meta";
+
+          const authorSpan = document.createElement("span");
+          authorSpan.textContent = story.author;
+
+          const statsSpan = document.createElement("span");
+          const chaptersCount = story.chapters ? story.chapters.length : 0;
+          const totalVotes = (story.chapters || []).reduce(
+            (sum, c) => sum + (c.votes || 0),
+            0
+          );
+          statsSpan.textContent = `${chaptersCount} cont. · ${totalVotes} ❤`;
+
+          meta.appendChild(authorSpan);
+          meta.appendChild(statsSpan);
+
+          body.appendChild(title);
+          body.appendChild(meta);
+
+          li.appendChild(cover);
+          li.appendChild(body);
+
+          li.addEventListener("click", () => {
+            selectedStoryId = story.id;
+            showStoryDetail(story.id);
+            renderStoryList();
+          });
+
+          storyListEl.appendChild(li);
+        });
+      }
+
+      // MOSTRA DETTAGLIO STORIA
+      function showStoryDetail(storyId) {
+        const story = stories.find((s) => s.id === storyId);
+        if (!story) return;
+
+        storyTitleEl.textContent = story.title;
+        storyAuthorEl.textContent = story.author || "Anonimo";
+        storyGenreEl.textContent = story.genre || "—";
+        storyIncipitEl.textContent = story.incipit;
+        storyStatusLabelEl.textContent =
+          !story.chapters || story.chapters.length === 0
+            ? "in attesa di continuazioni"
+            : "bozza attiva";
+
+        // Mostra bottone "Cambia copertina" solo a collaboratori
+        const collabs = story.collaborators || [];
+        if (
+          currentUser &&
+          collabs.includes(currentUser.username)
+        ) {
+          changeCoverBtn.classList.remove("hidden");
+        } else {
+          changeCoverBtn.classList.add("hidden");
+        }
+
+        renderChapterList(story);
+
+        storyEmptyEl.classList.add("hidden");
+        newStoryPanelEl.classList.add("hidden");
+        storyDetailEl.classList.remove("hidden");
+      }
+
+      // RENDER CAPITOLI
+      function renderChapterList(story) {
+        chapterListEl.innerHTML = "";
+
+        if (!story.chapters || story.chapters.length === 0) {
+          const li = document.createElement("li");
+          li.className = "bb-empty-state";
+          li.textContent =
+            "Ancora nessuna continuazione. Scrivi tu il prossimo episodio.";
+          chapterListEl.appendChild(li);
+          return;
+        }
+
+        const sortedChapters = [...story.chapters].sort(
+          (a, b) => (b.votes || 0) - (a.votes || 0)
+        );
+
+        sortedChapters.forEach((chapter) => {
+          const li = document.createElement("li");
+          li.className = "bb-chapter-item";
+
+          const textP = document.createElement("p");
+          textP.className = "bb-chapter-text";
+          textP.textContent = chapter.text;
+
+          const footer = document.createElement("div");
+          footer.className = "bb-chapter-footer";
+
+          const infoSpan = document.createElement("span");
+          infoSpan.textContent = `di ${
+            chapter.author || "Anonimo"
+          } · ${chapter.createdAt || ""}`;
+
+          const voteBtn = document.createElement("button");
+          voteBtn.className = "bb-vote-btn";
+          voteBtn.innerHTML = `❤ <span>${chapter.votes || 0}</span>`;
+
+          voteBtn.addEventListener("click", () => {
+            chapter.votes = (chapter.votes || 0) + 1;
+            saveState();
+            renderChapterList(story);
+            renderStoryList();
+          });
+
+          footer.appendChild(infoSpan);
+          footer.appendChild(voteBtn);
+
+          li.appendChild(textP);
+          li.appendChild(footer);
+
+          chapterListEl.appendChild(li);
+        });
+      }
+
+      // MOSTRA PANNELLO NUOVA STORIA
+      function showNewStoryPanel() {
+        if (!currentUser) {
+          alert("Devi accedere per creare una storia.");
+          openAuthModal("register");
+          return;
+        }
+        storyDetailEl.classList.add("hidden");
+        storyEmptyEl.classList.add("hidden");
+        newStoryPanelEl.classList.remove("hidden");
+      }
+
+      // Annulla nuova storia
+      cancelNewStoryBtn.addEventListener("click", () => {
+        newStoryForm.reset();
+        newStoryPanelEl.classList.add("hidden");
+        if (selectedStoryId) {
+          storyDetailEl.classList.remove("hidden");
+        } else {
+          storyEmptyEl.classList.remove("hidden");
+        }
+      });
+
+      // Submit nuova storia
+      newStoryForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+
+        if (!currentUser) {
+          alert("Devi accedere per creare una storia.");
+          openAuthModal("register");
+          return;
+        }
+
+        const title = document
+          .getElementById("bb-new-story-title")
+          .value.trim();
+        const genre = document
+          .getElementById("bb-new-story-genre")
+          .value.trim();
+        const incipit = document
+          .getElementById("bb-new-story-incipit")
+          .value.trim();
+
+        if (!title || !incipit) {
+          alert("Compila titolo e incipit.");
+          return;
+        }
+
+        const cover =
+          coverPalette[Math.floor(Math.random() * coverPalette.length)];
+
+        const newStory = {
+          id: nextStoryId++,
+          title,
+          author: currentUser.username,
+          genre,
+          incipit,
+          cover,
+          collaborators: [currentUser.username],
+          chapters: []
+        };
+
+        stories.unshift(newStory);
+        selectedStoryId = newStory.id;
+        newStoryForm.reset();
+        newStoryPanelEl.classList.add("hidden");
+        saveState();
+
+        renderStoryList();
+        showStoryDetail(newStory.id);
+      });
+
+      // Submit nuova continuazione
+      newChapterForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!selectedStoryId) return;
+
+        if (!currentUser) {
+          alert("Devi accedere per aggiungere una continuazione.");
+          openAuthModal("register");
+          return;
+        }
+
+        const text = newChapterTextEl.value.trim();
+        if (!text) {
+          alert("Scrivi qualcosa per la tua continuazione.");
+          return;
+        }
+
+        const story = stories.find((s) => s.id === selectedStoryId);
+        if (!story) return;
+
+        const newChapter = {
+          id: nextChapterId++,
+          author: currentUser.username,
+          text,
+          votes: 0,
+          createdAt: "ora"
+        };
+
+        if (!story.chapters) story.chapters = [];
+        story.chapters.push(newChapter);
+
+        // Aggiungi autore ai collaboratori se non presente
+        if (!story.collaborators) story.collaborators = [];
+        if (!story.collaborators.includes(currentUser.username)) {
+          story.collaborators.push(currentUser.username);
+        }
+
+        newChapterTextEl.value = "";
+
+        saveState();
+        renderChapterList(story);
+        renderStoryList();
+      });
+
+      // Pulsanti "Nuova storia" (hero + header)
+      newStoryBtnHero.addEventListener("click", showNewStoryPanel);
+      newStoryBtnHeader.addEventListener("click", showNewStoryPanel);
+
+      // Focus su form nuova continuazione
+      toggleNewChapterBtn.addEventListener("click", () => {
+        if (newChapterTextEl) {
+          newChapterTextEl.focus();
+        }
+      });
+
+      // Cambia copertina (solo per collaboratori)
+      changeCoverBtn.addEventListener("click", () => {
+        if (!selectedStoryId) return;
+        const story = stories.find((s) => s.id === selectedStoryId);
+        if (!story) return;
+
+        const collabs = story.collaborators || [];
+        if (
+          !currentUser ||
+          !collabs.includes(currentUser.username)
+        ) {
+          alert(
+            "Solo gli autori e chi ha collaborato alla storia può cambiare la copertina."
+          );
+          return;
+        }
+
+        const url = prompt(
+          "Incolla l'URL di un'immagine di copertina (oppure lascia vuoto per un tema casuale):"
+        );
+        if (url && url.trim()) {
+          story.cover = "image:" + url.trim();
+        } else {
+          story.cover =
+            coverPalette[Math.floor(Math.random() * coverPalette.length)];
+        }
+
+        saveState();
+        renderStoryList();
+      });
+
+      // INIT
+      loadState();
+      updateUserUI();
+      renderStoryList();
+    </script>
+  </body>
+</html>
